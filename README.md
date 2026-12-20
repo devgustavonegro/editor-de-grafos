@@ -2,6 +2,8 @@
 
 Editor de grafos em C# (Windows Forms, .NET Framework 4.8), com grafos de exemplo em `Grafos_Exemplo/`.
 
+Trabalho realizado na disciplina de **Algoritmos e Estrutura de Dados II**.
+
 ## Como executar
 
 No Windows, abra `Editor de Grafos 2026.1 (C#)/Editor de Grafos.sln` no Visual Studio e execute.
