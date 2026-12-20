@@ -105,7 +105,7 @@ namespace Editor_de_Grafos
 
         #region Funçoes
 
-        public void limpar()
+        public virtual void limpar()
         {
             n = 0;
             vertices.Clear(); // limpa a lista de vértices

@@ -544,7 +544,13 @@ namespace Editor_de_Grafos
            
             ItemLixeira ultimoApagado = pilhaUndo.Pop();
 
-            if (ultimoApagado.Tipo == "Aresta")
+            if (ultimoApagado.Tipo == "ArestaNova")
+            {
+                // a aresta não existia antes: desfazer significa removê-la
+                matAdj[ultimoApagado.U, ultimoApagado.V] = null;
+                matAdj[ultimoApagado.V, ultimoApagado.U] = null;
+            }
+            else if (ultimoApagado.Tipo == "Aresta")
             {
                 setAresta(ultimoApagado.U, ultimoApagado.V, ultimoApagado.Peso);
             }
@@ -578,6 +584,13 @@ namespace Editor_de_Grafos
 
         
         private Stack<ItemLixeira> pilhaUndo = new Stack<ItemLixeira>();
+
+        // limpar o grafo (Novo ou Abrir) também esvazia a lixeira
+        public override void limpar()
+        {
+            pilhaUndo.Clear();
+            base.limpar();
+        }
 
 
        
@@ -641,8 +654,10 @@ namespace Editor_de_Grafos
                 
                 Aresta arestaAtual = getAresta(u, v);
                 
-                int pesoAntigo = arestaAtual != null ? arestaAtual.getPeso() : 0;
-                JogarNaLixeira(u, v, pesoAntigo);
+                if (arestaAtual != null)
+                    JogarNaLixeira(u, v, arestaAtual.getPeso());
+                else
+                    pilhaUndo.Push(new ItemLixeira { Tipo = "ArestaNova", U = u, V = v });
 
               
                 setAresta(u, v, novoPeso);
