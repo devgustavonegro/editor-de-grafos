@@ -116,6 +116,10 @@ namespace Editor_de_Grafos
             this.Refresh(); // redesenha a tela
         }
 
+        // ganchos para a classe Grafo registrar criações no Undo
+        protected virtual void RegistrarCriacaoVertice(int num) { }
+        protected virtual void RegistrarCriacaoAresta(int u, int v) { }
+
         public void AddVertice(int num, string rotulo, int x, int y)
         {
             Vertice v = new Vertice(num, rotulo, x, y, this);
@@ -269,6 +273,7 @@ namespace Editor_de_Grafos
                     if (matAdj[vMarcado.getNum(), v.getNum()] == null)
                     {
                         setAresta(vMarcado.getNum(), v.getNum(), peso);
+                        RegistrarCriacaoAresta(vMarcado.getNum(), v.getNum());
                         vMarcado.desmarcar();
                         vMarcado = v;
 
@@ -335,6 +340,7 @@ namespace Editor_de_Grafos
             }
 
             AddVertice((n++), rotulo, e.X, e.Y);
+            RegistrarCriacaoVertice(n - 1);
         }
     }
 }

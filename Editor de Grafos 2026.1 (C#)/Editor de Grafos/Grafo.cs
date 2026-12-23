@@ -554,6 +554,32 @@ namespace Editor_de_Grafos
             {
                 setAresta(ultimoApagado.U, ultimoApagado.V, ultimoApagado.Peso);
             }
+            else if (ultimoApagado.Tipo == "Criacao")
+            {
+                // vértice criado pelo clique: remove o vértice e suas arestas
+                int id = ultimoApagado.U;
+                Vertice vc = null;
+                foreach (Vertice x in vertices)
+                {
+                    if (x.getNum() == id) { vc = x; break; }
+                }
+
+                for (int k = 0; k < 500; k++)
+                {
+                    matAdj[id, k] = null;
+                    matAdj[k, id] = null;
+                }
+
+                if (vc != null)
+                {
+                    vertices.Remove(vc);
+                    this.Controls.Remove(vc);
+                    if (vMarcado == vc) vMarcado = null;
+                }
+
+                // só recua a contagem se o vértice for o último criado (a pilha garante isso)
+                if (id == n - 1) n--;
+            }
             else if (ultimoApagado.Tipo == "Vertice")
             {
                 
@@ -590,6 +616,16 @@ namespace Editor_de_Grafos
         {
             pilhaUndo.Clear();
             base.limpar();
+        }
+
+        protected override void RegistrarCriacaoVertice(int num)
+        {
+            pilhaUndo.Push(new ItemLixeira { Tipo = "Criacao", U = num });
+        }
+
+        protected override void RegistrarCriacaoAresta(int u, int v)
+        {
+            pilhaUndo.Push(new ItemLixeira { Tipo = "ArestaNova", U = u, V = v });
         }
 
 

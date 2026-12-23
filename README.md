@@ -37,7 +37,8 @@ Tem duas versões (sobrecarga):
 - Remoção de aresta
 - Alteração do peso de uma aresta existente
 - Aresta criada por **Definir Peso** (o Undo a remove)
+- Criação de vértice e de aresta pelo clique (funcionalidade adicional)
 
-A criação de vértices, e de arestas clicando nos vértices, não é desfeita.
+**Funcionalidade adicional** (feita depois da avaliação do trabalho): a criação de vértices (clique no vazio) e de arestas (clique em dois vértices) também é desfeita. Vértices criados pelo clique voltam a usar o número livre seguinte, então a numeração continua consecutiva.
 
 Criar um grafo novo ou abrir um arquivo esvazia a lixeira.
