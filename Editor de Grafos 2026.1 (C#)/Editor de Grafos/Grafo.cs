@@ -493,19 +493,49 @@ namespace Editor_de_Grafos
             JogarNaLixeira(vRemover, idParaRemover);
 
             
-            for (int k = 0; k < 500; k++)
-            {
-                matAdj[idParaRemover, k] = null;
-                matAdj[k, idParaRemover] = null;
-            }
-
             vertices.Remove(vRemover);
+            FecharIndice(idParaRemover);
             this.Controls.Remove(vRemover);
             if (vMarcado == vRemover) vMarcado = null;
 
             this.Refresh();
         }
 
+
+        // tira o índice da matriz e renumera os vértices seguintes, sem deixar buraco
+        private void FecharIndice(int id)
+        {
+            for (int i = id; i < n - 1; i++)
+                for (int k = 0; k < n; k++)
+                    matAdj[i, k] = matAdj[i + 1, k];
+
+            for (int i = id; i < n - 1; i++)
+                for (int k = 0; k < n; k++)
+                    matAdj[k, i] = matAdj[k, i + 1];
+
+            for (int k = 0; k < n; k++)
+                matAdj[n - 1, k] = matAdj[k, n - 1] = null;
+
+            n--;
+            for (int i = id; i < n; i++)
+                vertices[i].setNum(i);
+        }
+
+        // inverso de FecharIndice: abre espaço para o vértice voltar ao índice original
+        private void AbrirIndice(int id)
+        {
+            n++;
+            for (int i = n - 1; i > id; i--)
+                for (int k = 0; k < n; k++)
+                    matAdj[i, k] = matAdj[i - 1, k];
+
+            for (int i = n - 1; i > id; i--)
+                for (int k = 0; k < n; k++)
+                    matAdj[k, i] = matAdj[k, i - 1];
+
+            for (int k = 0; k < n; k++)
+                matAdj[id, k] = matAdj[k, id] = null;
+        }
 
         public void RemoverArestaPorRotulo()
         {
@@ -583,7 +613,11 @@ namespace Editor_de_Grafos
             else if (ultimoApagado.Tipo == "Vertice")
             {
                 
-                vertices.Add(ultimoApagado.VerticeObjeto);
+                int idOriginal = ultimoApagado.VerticeObjeto.getNum();
+                AbrirIndice(idOriginal);
+                vertices.Insert(idOriginal, ultimoApagado.VerticeObjeto);
+                for (int i = idOriginal; i < n; i++)
+                    vertices[i].setNum(i);
                 this.Controls.Add(ultimoApagado.VerticeObjeto);
 
                

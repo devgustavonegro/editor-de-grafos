@@ -336,7 +336,10 @@ namespace Editor_de_Grafos
 
             if (rotulo == "")
             {
-                rotulo = "V" + (n + 1);
+                // primeiro rótulo livre, para não repetir depois de uma remoção
+                int num = n + 1;
+                while (vertices.Exists(v => v.Text == "V" + num)) num++;
+                rotulo = "V" + num;
             }
 
             AddVertice((n++), rotulo, e.X, e.Y);

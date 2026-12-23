@@ -30,7 +30,7 @@ Não é preciso instalar bibliotecas extras: o projeto usa só o que já vem com
 
 | Ação com o mouse | Resultado |
 |---|---|
-| Clicar em uma área vazia | Cria um vértice. Abre uma caixa para digitar o rótulo; se deixar em branco, o rótulo é `V<n+1>` |
+| Clicar em uma área vazia | Cria um vértice. Abre uma caixa para digitar o rótulo; se deixar em branco, o programa usa o primeiro nome livre a partir de `V<n+1>` |
 | Clicar em um vértice | Marca o vértice (fica destacado). Clicar de novo desmarca |
 | Clicar em um vértice marcado e depois em outro | Cria uma aresta entre os dois (peso 1, ou aleatório se a opção estiver ativa). O segundo vértice fica marcado, então dá para desenhar um caminho encadeado |
 | Clicar em um vértice marcado e depois em outro já ligado a ele | Não cria nada: o vértice clicado é desmarcado e o primeiro continua marcado |
@@ -141,7 +141,7 @@ Pontos da arquitetura:
 | Método | Como funciona |
 |---|---|
 | `getN()` | Retorna o número de vértices `n` |
-| `getVertice(int v)` | Retorna o vértice que está na posição `v` da lista, se o número dele também for `v`; senão, `null` (ver limitações) |
+| `getVertice(int v)` | Retorna o vértice que está na posição `v` da lista, que é o vértice de número `v` |
 | `getAresta(i, j)` | Retorna a aresta entre `i` e `j`, ou `null` se não houver |
 | `getAdjacentes(v)` | Lista os vértices ligados a `v` |
 | `grau(v)` | Conta quantas posições da linha `v` da matriz não são nulas |
@@ -205,7 +205,9 @@ Vetor de tamanho fixo com índices `inicio` e `fim` que dão a volta (`% tamanho
 
 **BuscarIndicePorRotulo(rotulo)** — percorre os vértices e retorna o número do primeiro cujo rótulo, sem espaços e em maiúsculas, é igual ao informado. Retorna -1 se não achar.
 
-**RemoverVerticePorRotulo()** — pede o rótulo, guarda o vértice na lixeira com suas arestas, zera a linha e a coluna dele na matriz, tira-o da lista e dos controles e redesenha. Não diminui `n` (ver limitações).
+**RemoverVerticePorRotulo()** — pede o rótulo, guarda o vértice na lixeira com suas arestas, tira-o da lista e da tela e chama `FecharIndice`.
+
+**FecharIndice(id) / AbrirIndice(id)** — mantêm a numeração sem buracos. `FecharIndice` desloca as linhas e colunas da matriz, diminui `n` e renumera os vértices seguintes. `AbrirIndice` faz o inverso, para o Undo devolver o vértice ao número original.
 
 **RemoverArestaPorRotulo()** — pede origem e destino, guarda a aresta na lixeira e zera as duas posições da matriz.
 
@@ -229,7 +231,7 @@ A lixeira é uma pilha (`Stack<ItemLixeira>`), ou seja, segue a ordem **LIFO**: 
 
 | Tipo | Quando é criado | O que o Undo faz |
 |---|---|---|
-| `Vertice` | Remover um vértice | Recoloca o vértice na lista e na tela e recria as arestas dele com os pesos guardados |
+| `Vertice` | Remover um vértice | Recoloca o vértice no número original e na tela e recria as arestas dele com os pesos guardados |
 | `Aresta` | Remover uma aresta, ou mudar o peso de uma existente | Recria a aresta com o peso guardado |
 | `ArestaNova` | Criar uma aresta pelo clique, ou com Definir Peso numa aresta que não existia | Apaga a aresta |
 | `Criacao` | Criar um vértice pelo clique | Remove o vértice e suas arestas, e diminui `n` se ele for o último |
@@ -251,8 +253,6 @@ Criar um grafo novo (**Novo**) ou abrir um arquivo esvazia a lixeira.
 
 ## Limitações conhecidas
 
-- **Remover um vértice e depois salvar:** a remoção não diminui `n`, e `getVertice` procura o vértice pela posição na lista. Por isso, **Salvar** gera erro e deixa o arquivo vazio. O desenho também pode falhar se houver arestas ligadas a vértices criados depois do removido. O Undo só resolve o problema se o vértice removido era o último da lista.
-- **Buscas depois de remover um vértice:** Profundidade e Largura usam a posição do vértice marcado na lista, que pode não ser mais o número dele.
 - **AGM em grafo desconexo:** gera erro, porque o Prim não encontra um próximo vértice alcançável.
 - **Dijkstra sem caminho até o destino:** mostra `Menor custo: 2147483647` em vez de avisar que não há caminho.
 - **Euleriano e unicursal:** verificam só os graus, não se o grafo é conexo.
